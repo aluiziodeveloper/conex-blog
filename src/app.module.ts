@@ -24,6 +24,9 @@ import { formatGraphQLError } from './shared/errors/format-graphql-error'
       useFactory: (createPostsLoader: () => PostsLoader) => ({
         autoSchemaFile: path.resolve(process.cwd(), 'src/schema.gql'),
         graphiql: true,
+        subscriptions: {
+          'graphql-ws': true,
+        },
         context: ({ req }) => ({ req, postsLoader: createPostsLoader() }),
         formatError: formatGraphQLError,
       }),

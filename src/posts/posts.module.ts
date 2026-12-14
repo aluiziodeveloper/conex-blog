@@ -11,6 +11,7 @@ import { PostsResolver } from './graphql/resolvers/posts.resolver'
 import { GetAuthorUsecase } from '@/authors/usecases/get-author.usecase'
 import { createPostsLoader } from './loaders/posts.loader'
 import { AuthModule } from '@/auth/auth.module'
+import { PubSub } from 'graphql-subscriptions'
 
 @Module({
   imports: [DatabaseModule, AuthModule],
@@ -52,11 +53,15 @@ import { AuthModule } from '@/auth/auth.module'
       inject: ['PostsRepository'],
     },
     {
+      provide: 'PUB_SUB',
+      useValue: new PubSub(),
+    },
+    {
       provide: PublishPostUseCase.UseCase,
-      useFactory: (postsRepository: PostsPrismaRepository) => {
-        return new PublishPostUseCase.UseCase(postsRepository)
+      useFactory: (postsRepository: PostsPrismaRepository, pubSub: PubSub) => {
+        return new PublishPostUseCase.UseCase(postsRepository, pubSub)
       },
-      inject: ['PostsRepository'],
+      inject: ['PostsRepository', 'PUB_SUB'],
     },
     {
       provide: UnpublishPostUseCase.UseCase,

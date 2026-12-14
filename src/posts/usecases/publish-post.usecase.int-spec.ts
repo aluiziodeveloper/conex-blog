@@ -7,9 +7,12 @@ import { NotFoundError } from '@/shared/errors/not-found-error'
 import { PostsDataBuilder } from '../helpers/posts-data-builder'
 import { PostsPrismaRepository } from '../repositories/posts-prisma.repository'
 import { PublishPostUseCase } from './publish-post.usecase'
+import { PubSub } from 'graphql-subscriptions'
+import { POST_PUBLISHED } from '../events/post-published'
 
 describe('PublishPostUseCase Integration Tests', () => {
   let usecase: PublishPostUseCase.UseCase
+  const pubSub = new PubSub()
   const prisma = new PrismaClient({
     adapter: new PrismaPg(process.env.DATABASE_URL as string),
   })
@@ -19,6 +22,7 @@ describe('PublishPostUseCase Integration Tests', () => {
     await prisma.$connect()
     usecase = new PublishPostUseCase.UseCase(
       new PostsPrismaRepository(prisma as any),
+      pubSub,
     )
   })
 
@@ -49,6 +53,21 @@ describe('PublishPostUseCase Integration Tests', () => {
     const result = await usecase.execute({ id: post.id, authorId: author.id })
 
     expect(result.published).toBe(true)
+  })
+
+  test('should publish the post in the PubSub', async () => {
+    const author = await prisma.author.create({ data: AuthorDataBuilder({}) })
+    const post = await createPostOf(author.id)
+    const events = pubSub.asyncIterableIterator(POST_PUBLISHED)
+    const next = events.next()
+
+    await usecase.execute({ id: post.id, authorId: author.id })
+
+    const { value } = await next
+    expect(value).toEqual({
+      postPublished: expect.objectContaining({ id: post.id, published: true }),
+    })
+    await events.return()
   })
 
   test('should refuse another author', async () => {

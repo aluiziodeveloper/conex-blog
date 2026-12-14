@@ -79,3 +79,7 @@ input UpdateAuthorInput {
   name: String
   email: String
 }
+
+type Subscription {
+  postPublished(authorId: String): Post
+}

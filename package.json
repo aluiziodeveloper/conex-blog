@@ -39,6 +39,7 @@
     "dataloader": "2.2.3",
     "dotenv-cli": "^11.1.0",
     "graphql": "^16.15.0",
+    "graphql-subscriptions": "3.1.0",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
@@ -54,7 +55,9 @@
     "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
+    "@types/ws": "8.18.2",
     "dotenv": "^18.0.10",
+    "graphql-ws": "6.5.0",
     "jest": "^30.5.2",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
@@ -66,6 +69,7 @@
     "ts-loader": "^9.6.2",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "ws": "8.23.2"
   }
 }

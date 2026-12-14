@@ -5,7 +5,10 @@ import {
   Query,
   ResolveField,
   Resolver,
+  Subscription,
 } from '@nestjs/graphql'
+import { PubSub } from 'graphql-subscriptions'
+import { POST_PUBLISHED } from '@/posts/events/post-published'
 import { Post } from '../models/post'
 import { Inject, UseGuards } from '@nestjs/common'
 import { CreatePostUseCase } from '@/posts/usecases/create-post.usecase'
@@ -35,6 +38,9 @@ export class PostsResolver {
 
   @Inject(UnpublishPostUseCase.UseCase)
   private unpublishPostUseCase: UnpublishPostUseCase.UseCase
+
+  @Inject('PUB_SUB')
+  private pubSub: PubSub
 
   @Query(() => Post)
   async getPostById(@Args() { id }: PostIdArgs) {
@@ -71,6 +77,16 @@ export class PostsResolver {
     @CurrentAuthor() author: AuthenticatedAuthor,
   ) {
     return this.unpublishPostUseCase.execute({ id, authorId: author.id })
+  }
+
+  @Subscription(() => Post, {
+    nullable: true,
+    filter: (payload, variables) =>
+      !variables.authorId ||
+      payload.postPublished.authorId === variables.authorId,
+  })
+  postPublished(@Args('authorId', { nullable: true }) _authorId?: string) {
+    return this.pubSub.asyncIterableIterator(POST_PUBLISHED)
   }
 
   @ResolveField()

@@ -1,6 +1,8 @@
 import { PostOutput } from '../dto/post-output'
 import { PostsPrismaRepository } from '../repositories/posts-prisma.repository'
 import { ForbiddenError } from '@/shared/errors/forbidden-error'
+import { PubSubEngine } from 'graphql-subscriptions'
+import { POST_PUBLISHED } from '../events/post-published'
 
 export namespace PublishPostUseCase {
   export type Input = {
@@ -11,7 +13,10 @@ export namespace PublishPostUseCase {
   export type Output = PostOutput
 
   export class UseCase {
-    constructor(private postsRepository: PostsPrismaRepository) {}
+    constructor(
+      private postsRepository: PostsPrismaRepository,
+      private pubSub: PubSubEngine,
+    ) {}
 
     async execute(input: Input): Promise<Output> {
       const post = await this.postsRepository.findById(input.id)
@@ -22,6 +27,7 @@ export namespace PublishPostUseCase {
       post.published = true
 
       const postUpdated = await this.postsRepository.update(post)
+      await this.pubSub.publish(POST_PUBLISHED, { postPublished: postUpdated })
       return postUpdated as PostOutput
     }
   }
