@@ -159,19 +159,19 @@ describe('PostsPrismaRepository Integration Tests', () => {
     const other = await prisma.author.create({ data: AuthorDataBuilder({}) })
     const postOfFirst = await prisma.post.create({
       data: {
-        ...PostsDataBuilder({}),
+        ...PostsDataBuilder({ published: true }),
         author: { connect: { id: first.id } },
       },
     })
     const postOfSecond = await prisma.post.create({
       data: {
-        ...PostsDataBuilder({}),
+        ...PostsDataBuilder({ published: true }),
         author: { connect: { id: second.id } },
       },
     })
     await prisma.post.create({
       data: {
-        ...PostsDataBuilder({}),
+        ...PostsDataBuilder({ published: true }),
         author: { connect: { id: other.id } },
       },
     })
@@ -179,6 +179,39 @@ describe('PostsPrismaRepository Integration Tests', () => {
     const result = await repository.findManyByAuthorIds([first.id, second.id])
     expect(result).toHaveLength(2)
     expect(result).toEqual(expect.arrayContaining([postOfFirst, postOfSecond]))
+  })
+
+  test('should find drafts only of the authors in draftsOf', async () => {
+    const owner = await prisma.author.create({ data: AuthorDataBuilder({}) })
+    const other = await prisma.author.create({ data: AuthorDataBuilder({}) })
+    const published = await prisma.post.create({
+      data: {
+        ...PostsDataBuilder({ published: true }),
+        author: { connect: { id: other.id } },
+      },
+    })
+    const draftOfOwner = await prisma.post.create({
+      data: {
+        ...PostsDataBuilder({ published: false }),
+        author: { connect: { id: owner.id } },
+      },
+    })
+    await prisma.post.create({
+      data: {
+        ...PostsDataBuilder({ published: false }),
+        author: { connect: { id: other.id } },
+      },
+    })
+
+    const anonymous = await repository.findManyByAuthorIds([owner.id, other.id])
+    expect(anonymous).toStrictEqual([published])
+
+    const asOwner = await repository.findManyByAuthorIds(
+      [owner.id, other.id],
+      [owner.id],
+    )
+    expect(asOwner).toHaveLength(2)
+    expect(asOwner).toEqual(expect.arrayContaining([published, draftOfOwner]))
   })
 
   test('should find published posts by title, ignoring case', async () => {

@@ -46,7 +46,6 @@ describe('query limits (e2e)', () => {
       }
     `)
 
-    console.log(response.status, JSON.stringify(response.body, null, 2))
     expect(response.body.data).toBeUndefined()
     expect(response.body.errors).toEqual([
       expect.objectContaining({
@@ -74,7 +73,6 @@ describe('query limits (e2e)', () => {
       }
     `)
 
-    console.log(response.status, JSON.stringify(response.body, null, 2))
     expect(response.body.errors[0].message).toBe(
       'Query is too complex: 251. Maximum allowed complexity: 100.',
     )

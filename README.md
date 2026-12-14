@@ -57,14 +57,14 @@ pnpm prisma:migratetest
 | `pnpm exec tsc --noEmit` | Checagem de tipos (o Jest só transpila) |
 | `pnpm build` | Build de produção |
 
-Contagens no fim do módulo 13 (tag `aula-13-13`):
+Contagens de testes:
 
-| Suíte | Arquivos | Testes |
+| Suíte | Tag `aula-13-13` (arquivos / testes) | `main`, depois das correções posteriores (arquivos / testes) |
 |---|---|---|
-| Unitários | 7 | 24 |
-| Integração | 12 | 56 |
-| e2e | 8 | 27 |
-| **Total** | **27** | **107** |
+| Unitários | 7 / 24 | 9 / 32 |
+| Integração | 12 / 56 | 13 / 65 |
+| e2e | 8 / 27 | 11 / 45 |
+| **Total** | **27 / 107** | **33 / 142** |
 
 ## Módulo 13: GraphQL na prática, cenários avançados
 
@@ -83,6 +83,13 @@ Cada aula prática tem uma tag (`git checkout aula-13-NN`).
 | `aula-13-12` | Limite de profundidade (5) e de complexidade (100) (RN06) |
 | `aula-13-13` | ADRs, glossário e este README |
 
+### Correções posteriores (no `main`, sem tag)
+
+- `updateAuthor` e `deleteAuthor` exigem token, e só o próprio autor altera ou apaga a conta (`FORBIDDEN` para outro autor).
+- RN07: um rascunho só é visível ao próprio autor. `getPostById` devolve `NOT_FOUND` para um rascunho de outro autor (ou sem token), e `Author.posts` lista só os publicados, a menos que quem pede seja o autor. Ver a [ADR 0006](docs/adr/0006-draft-visibility-and-optional-guard.md).
+- `publishPost` notifica `postPublished` só quando o post passa de rascunho a publicado.
+- `Post.author` com DataLoader por requisição (`authorsLoader`).
+
 Exemplos de operações:
 
 ```graphql
@@ -97,6 +104,13 @@ mutation {
   createPost(data: { title: "Meu post", content: "Conteúdo" }) {
     id
     slug
+  }
+}
+
+# Header: Authorization: Bearer <accessToken> (só o próprio autor)
+mutation {
+  updateAuthor(id: "<id do autor do token>", data: { name: "Ana Maria" }) {
+    name
   }
 }
 

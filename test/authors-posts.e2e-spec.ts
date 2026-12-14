@@ -36,7 +36,10 @@ describe('Author.posts (e2e)', () => {
       for (let j = 0; j < 2; j++) {
         await prisma.post.create({
           data: {
-            ...PostsDataBuilder({ title: `Post ${i}.${j}` }),
+            ...PostsDataBuilder({
+              title: `Post ${i}.${j}`,
+              published: true,
+            }),
             author: { connect: { id: author.id } },
           },
         })

@@ -9,6 +9,7 @@ Termos na ordem em que aparecem no módulo. Entre parênteses, a aula em que o t
 - **JWT (JSON Web Token)** (13-05): token assinado que carrega declarações (`sub`, `email`, `exp`). O servidor confere a assinatura sem consultar armazenamento.
 - **Hash de senha com salt** (13-05): a senha não é guardada; guarda-se `salt:hash`, em que o salt é aleatório por senha e o hash vem do `scrypt`.
 - **Guard** (13-06): classe do Nest que decide se uma requisição chega ao handler (`canActivate`). O `GqlAuthGuard` lê o token do `req` no contexto GraphQL.
+- **Guard opcional** (correção posterior): guard que deixa passar a requisição sem token como anônima, mas recusa um token inválido. O `OptionalGqlAuthGuard` serve às operações abertas a todos cuja resposta depende de quem pede, como os rascunhos da RN07.
 - **Autenticação e autorização** (13-06, 13-08): autenticação responde "quem é você" (token válido); autorização responde "você pode fazer isto" (ser o dono do post).
 - **Código de erro (`extensions.code`)** (13-07): identificador estável do tipo de erro na resposta GraphQL, como `NOT_FOUND` ou `FORBIDDEN`. O cliente decide pelo código, não pela mensagem.
 - **Resposta parcial** (13-07): resposta com `data` e `errors` juntos. O erro de um campo anulável vira `null` naquele campo; num campo não anulável, o `null` sobe até o pai anulável mais próximo.

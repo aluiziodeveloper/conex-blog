@@ -50,6 +50,16 @@ describe('AuthorsPrismaRepository Integration Tests', () => {
     expect(result).toStrictEqual(author)
   })
 
+  test('should find many authors by id in a single query', async () => {
+    const first = await prisma.author.create({ data: AuthorDataBuilder({}) })
+    const second = await prisma.author.create({ data: AuthorDataBuilder({}) })
+    await prisma.author.create({ data: AuthorDataBuilder({}) })
+
+    const result = await repository.findManyByIds([first.id, second.id])
+    expect(result).toHaveLength(2)
+    expect(result).toEqual(expect.arrayContaining([first, second]))
+  })
+
   test('should create a author', async () => {
     const data = AuthorDataBuilder({})
 

@@ -70,6 +70,19 @@ describe('PublishPostUseCase Integration Tests', () => {
     await events.return()
   })
 
+  test('should publish a single event when the post is published twice', async () => {
+    const author = await prisma.author.create({ data: AuthorDataBuilder({}) })
+    const post = await createPostOf(author.id)
+    const publish = jest.spyOn(pubSub, 'publish')
+
+    await usecase.execute({ id: post.id, authorId: author.id })
+    const again = await usecase.execute({ id: post.id, authorId: author.id })
+
+    expect(again.published).toBe(true)
+    expect(publish).toHaveBeenCalledTimes(1)
+    publish.mockRestore()
+  })
+
   test('should refuse another author', async () => {
     const author = await prisma.author.create({ data: AuthorDataBuilder({}) })
     const other = await prisma.author.create({ data: AuthorDataBuilder({}) })

@@ -44,6 +44,12 @@ export class AuthorsPrismaRepository implements IAuthorsRepository {
     return await this.get(id)
   }
 
+  async findManyByIds(ids: string[]): Promise<Author[]> {
+    return this.prisma.author.findMany({
+      where: { id: { in: ids } },
+    })
+  }
+
   async findByEmail(email: string): Promise<Author> {
     return this.prisma.author.findUnique({
       where: { email },
