@@ -7,7 +7,7 @@ import {
   Resolver,
 } from '@nestjs/graphql'
 import { Post } from '../models/post'
-import { Inject } from '@nestjs/common'
+import { Inject, UseGuards } from '@nestjs/common'
 import { CreatePostUseCase } from '@/posts/usecases/create-post.usecase'
 import { CreatePostInput } from '../inputs/create-post.input'
 import { GetAuthorUsecase } from '@/authors/usecases/get-author.usecase'
@@ -15,6 +15,9 @@ import { GetPostUseCase } from '@/posts/usecases/get-post.usecase'
 import { PostIdArgs } from '../args/post-id.args'
 import { PublishPostUseCase } from '@/posts/usecases/publish-post.usecase'
 import { UnpublishPostUseCase } from '@/posts/usecases/unpublish-post.usecase'
+import { GqlAuthGuard } from '@/auth/guards/gql-auth.guard'
+import type { AuthenticatedAuthor } from '@/auth/guards/gql-auth.guard'
+import { CurrentAuthor } from '@/auth/decorators/current-author.decorator'
 
 @Resolver(() => Post)
 export class PostsResolver {
@@ -39,8 +42,17 @@ export class PostsResolver {
   }
 
   @Mutation(() => Post)
-  async createPost(@Args('data') data: CreatePostInput) {
-    return this.createPostUseCase.execute(data)
+  @UseGuards(GqlAuthGuard)
+  async createPost(
+    @Args('data') data: CreatePostInput,
+    @CurrentAuthor() author: AuthenticatedAuthor,
+  ) {
+    const { title, content } = data
+    return this.createPostUseCase.execute({
+      title,
+      content,
+      authorId: author.id,
+    })
   }
 
   @Mutation(() => Post)

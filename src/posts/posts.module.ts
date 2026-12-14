@@ -10,9 +10,10 @@ import { UnpublishPostUseCase } from './usecases/unpublish-post.usecase'
 import { PostsResolver } from './graphql/resolvers/posts.resolver'
 import { GetAuthorUsecase } from '@/authors/usecases/get-author.usecase'
 import { createPostsLoader } from './loaders/posts.loader'
+import { AuthModule } from '@/auth/auth.module'
 
 @Module({
-  imports: [DatabaseModule],
+  imports: [DatabaseModule, AuthModule],
   providers: [
     PostsResolver,
     {

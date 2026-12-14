@@ -12,9 +12,4 @@ export class CreatePostInput {
   @IsNotEmpty()
   @Field()
   content: string
-
-  @IsString()
-  @IsNotEmpty()
-  @Field()
-  authorId: string
 }

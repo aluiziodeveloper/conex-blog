@@ -48,16 +48,15 @@ type Mutation {
   createPost(data: CreatePostInput!): Post!
   publishPost(id: String!): Post!
   unpublishPost(id: String!): Post!
+  login(email: String!, password: String!): AuthPayload!
   createAuthor(data: CreateAuthorInput!): Author!
   updateAuthor(id: String!, data: UpdateAuthorInput!): Author!
   deleteAuthor(id: String!): Author!
-  login(email: String!, password: String!): AuthPayload!
 }
 
 input CreatePostInput {
   title: String!
   content: String!
-  authorId: String!
 }
 
 input CreateAuthorInput {
