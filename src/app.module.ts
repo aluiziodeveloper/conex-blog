@@ -10,6 +10,7 @@ import { AuthorsModule } from './authors/authors.module'
 import { PostsModule } from './posts/posts.module'
 import { PostsLoader } from './posts/loaders/posts.loader'
 import { AuthModule } from './auth/auth.module'
+import { SearchModule } from './search/search.module'
 import { formatGraphQLError } from './shared/errors/format-graphql-error'
 
 @Module({
@@ -30,6 +31,7 @@ import { formatGraphQLError } from './shared/errors/format-graphql-error'
     AuthorsModule,
     PostsModule,
     AuthModule,
+    SearchModule,
   ],
   providers: [AppService, AppResolver],
 })

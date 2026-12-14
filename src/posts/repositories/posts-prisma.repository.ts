@@ -47,6 +47,17 @@ export class PostsPrismaRepository implements PostsRepository {
     })
   }
 
+  async findPublishedByTitle(term: string): Promise<Post[]> {
+    return this.prismaService.post.findMany({
+      where: {
+        published: true,
+        title: { contains: term, mode: 'insensitive' },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 15,
+    })
+  }
+
   async get(id: string): Promise<Post> {
     const post = await this.prismaService.post.findUnique({
       where: { id },

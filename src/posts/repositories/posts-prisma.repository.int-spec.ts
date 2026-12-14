@@ -180,4 +180,29 @@ describe('PostsPrismaRepository Integration Tests', () => {
     expect(result).toHaveLength(2)
     expect(result).toEqual(expect.arrayContaining([postOfFirst, postOfSecond]))
   })
+
+  test('should find published posts by title, ignoring case', async () => {
+    const author = await prisma.author.create({ data: AuthorDataBuilder({}) })
+    const published = await prisma.post.create({
+      data: {
+        ...PostsDataBuilder({ title: 'Enum em GraphQL', published: true }),
+        author: { connect: { id: author.id } },
+      },
+    })
+    await prisma.post.create({
+      data: {
+        ...PostsDataBuilder({ title: 'Rascunho de enum', published: false }),
+        author: { connect: { id: author.id } },
+      },
+    })
+    await prisma.post.create({
+      data: {
+        ...PostsDataBuilder({ title: 'Outro assunto', published: true }),
+        author: { connect: { id: author.id } },
+      },
+    })
+
+    const result = await repository.findPublishedByTitle('ENUM')
+    expect(result).toStrictEqual([published])
+  })
 })

@@ -7,5 +7,6 @@ export interface PostsRepository {
   findBySlug(slug: string): Promise<Post>
   findByAuthorId(authorId: string): Promise<Post[]>
   findManyByAuthorIds(authorIds: string[]): Promise<Post[]>
+  findPublishedByTitle(term: string): Promise<Post[]>
   get(id: string): Promise<Post>
 }

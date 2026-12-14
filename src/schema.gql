@@ -40,9 +40,19 @@ type AuthPayload {
 type Query {
   hello: String!
   getPostById(id: String!): Post!
-  authors(page: Int, perPage: Int, sort: String, sortDir: String, filter: String): SearchAuthorsResult!
+  authors(page: Int, perPage: Int, sort: String, sortDir: SortDirection, filter: String): SearchAuthorsResult!
   getAuthorById(id: String!): Author
+  search(term: String!): [SearchResult!]!
 }
+
+"""The direction of a sort: ascending or descending."""
+enum SortDirection {
+  asc
+  desc
+}
+
+"""An author or a published post found by the global search."""
+union SearchResult = Author | Post
 
 type Mutation {
   createPost(data: CreatePostInput!): Post!

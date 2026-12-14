@@ -49,7 +49,7 @@ describe('Author.posts (e2e)', () => {
       .post('/graphql')
       .send({
         query: `query {
-          authors(sort: "name", sortDir: "asc") {
+          authors(sort: "name", sortDir: asc) {
             items { name posts { title } }
           }
         }`,

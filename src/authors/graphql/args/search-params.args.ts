@@ -1,5 +1,6 @@
 import { ArgsType, Field, Int } from '@nestjs/graphql'
-import { IsOptional, IsString, Min } from 'class-validator'
+import { IsEnum, IsOptional, IsString, Min } from 'class-validator'
+import { SortDirection } from '@/shared/graphql/sort-direction.enum'
 
 @ArgsType()
 export class SearchParamsArgs {
@@ -18,10 +19,10 @@ export class SearchParamsArgs {
   @Field({ nullable: true })
   sort?: string
 
-  @IsString()
+  @IsEnum(SortDirection)
   @IsOptional()
-  @Field({ nullable: true })
-  sortDir?: 'asc' | 'desc'
+  @Field(() => SortDirection, { nullable: true })
+  sortDir?: SortDirection
 
   @IsString()
   @IsOptional()
