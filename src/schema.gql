@@ -41,7 +41,7 @@ type Query {
   hello: String!
   getPostById(id: String!): Post!
   authors(page: Int, perPage: Int, sort: String, sortDir: String, filter: String): SearchAuthorsResult!
-  getAuthorById(id: String!): Author!
+  getAuthorById(id: String!): Author
 }
 
 type Mutation {

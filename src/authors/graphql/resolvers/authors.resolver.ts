@@ -53,7 +53,7 @@ export class AuthorsResolver {
     return list
   }
 
-  @Query(() => Author)
+  @Query(() => Author, { nullable: true })
   async getAuthorById(@Args() { id }: AuthorIdArgs) {
     return this.getAuthorUseCase.execute({ id })
   }

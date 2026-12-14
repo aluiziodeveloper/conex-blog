@@ -10,6 +10,7 @@ import { AuthorsModule } from './authors/authors.module'
 import { PostsModule } from './posts/posts.module'
 import { PostsLoader } from './posts/loaders/posts.loader'
 import { AuthModule } from './auth/auth.module'
+import { formatGraphQLError } from './shared/errors/format-graphql-error'
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { AuthModule } from './auth/auth.module'
         autoSchemaFile: path.resolve(process.cwd(), 'src/schema.gql'),
         graphiql: true,
         context: ({ req }) => ({ req, postsLoader: createPostsLoader() }),
+        formatError: formatGraphQLError,
       }),
     }),
     AuthorsModule,
