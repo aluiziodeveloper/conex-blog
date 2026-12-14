@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing'
-import { PrismaClient } from '@prisma/client'
+import { PrismaPg } from '@prisma/adapter-pg'
+import { PrismaClient } from '@/generated/prisma/client'
 import { execSync } from 'node:child_process'
 import { AuthorsPrismaRepository } from '../repositories/authors-prisma.repository'
 import { ListAuthorsUsecase } from './list-authors.usecase'
@@ -9,7 +10,9 @@ describe('ListAuthorsUsecase Integration Tests', () => {
   let module: TestingModule
   let repository: AuthorsPrismaRepository
   let usecase: ListAuthorsUsecase.Usecase
-  const prisma = new PrismaClient()
+  const prisma = new PrismaClient({
+    adapter: new PrismaPg(process.env.DATABASE_URL as string),
+  })
 
   beforeAll(async () => {
     execSync('npm run prisma:migratetest')
@@ -25,6 +28,7 @@ describe('ListAuthorsUsecase Integration Tests', () => {
 
   afterAll(async () => {
     await module.close()
+    await prisma.$disconnect()
   })
 
   test('should only apply pagination when the parameters are null', async () => {

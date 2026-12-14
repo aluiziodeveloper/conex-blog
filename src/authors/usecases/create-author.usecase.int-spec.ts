@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing'
-import { PrismaClient } from '@prisma/client'
+import { PrismaPg } from '@prisma/adapter-pg'
+import { PrismaClient } from '@/generated/prisma/client'
 import { execSync } from 'node:child_process'
 import { NotFoundError } from '@/shared/errors/not-found-error'
 import { AuthorDataBuilder } from '../helpers/author-data-builder'
@@ -12,7 +13,9 @@ describe('CreateAuthorUsecase Integration Tests', () => {
   let module: TestingModule
   let repository: AuthorsPrismaRepository
   let usecase: CreateAuthorUsecase.Usecase
-  const prisma = new PrismaClient()
+  const prisma = new PrismaClient({
+    adapter: new PrismaPg(process.env.DATABASE_URL as string),
+  })
 
   beforeAll(async () => {
     execSync('npm run prisma:migratetest')
@@ -28,6 +31,7 @@ describe('CreateAuthorUsecase Integration Tests', () => {
 
   afterAll(async () => {
     await module.close()
+    await prisma.$disconnect()
   })
 
   test('should create a author', async () => {

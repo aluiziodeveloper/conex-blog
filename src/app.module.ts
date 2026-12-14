@@ -16,6 +16,7 @@ import { PostsModule } from './posts/posts.module'
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
       autoSchemaFile: path.resolve(process.cwd(), 'src/schema.gql'),
+      graphiql: true,
     }),
     AuthorsModule,
     PostsModule,

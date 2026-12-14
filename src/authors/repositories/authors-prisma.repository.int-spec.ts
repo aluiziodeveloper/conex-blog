@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing'
 import { AuthorsPrismaRepository } from './authors-prisma.repository'
-import { PrismaClient } from '@prisma/client'
+import { PrismaPg } from '@prisma/adapter-pg'
+import { PrismaClient } from '@/generated/prisma/client'
 import { execSync } from 'node:child_process'
 import { NotFoundError } from '@/shared/errors/not-found-error'
 import { AuthorDataBuilder } from '../helpers/author-data-builder'
@@ -8,7 +9,9 @@ import { AuthorDataBuilder } from '../helpers/author-data-builder'
 describe('AuthorsPrismaRepository Integration Tests', () => {
   let module: TestingModule
   let repository: AuthorsPrismaRepository
-  const prisma = new PrismaClient()
+  const prisma = new PrismaClient({
+    adapter: new PrismaPg(process.env.DATABASE_URL as string),
+  })
 
   beforeAll(async () => {
     execSync('npm run prisma:migratetest')
@@ -23,6 +26,7 @@ describe('AuthorsPrismaRepository Integration Tests', () => {
 
   afterAll(async () => {
     await module.close()
+    await prisma.$disconnect()
   })
 
   test('should throws an error when the id is not found', async () => {

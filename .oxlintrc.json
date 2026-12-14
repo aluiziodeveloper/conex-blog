@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": ["dist", "coverage", "src/generated"],
+  "rules": {
+    "typescript/no-explicit-any": "off",
+    "typescript/no-floating-promises": "error",
+    "no-unused-vars": "off",
+    "typescript/no-empty-function": "off",
+    "typescript/no-empty-interface": "off",
+    "typescript/no-namespace": "off",
+    "typescript/no-useless-default-assignment": "off"
+  },
+  "env": { "node": true, "jest": true }
+}
