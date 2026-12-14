@@ -8,7 +8,7 @@ import {
   Resolver,
 } from '@nestjs/graphql'
 import { Author } from '../models/author'
-import { Inject } from '@nestjs/common'
+import { Inject, UseGuards } from '@nestjs/common'
 import { ListAuthorsUsecase } from '@/authors/usecases/list-authors.usecase'
 import { SearchParamsArgs } from '../args/search-params.args'
 import { SearchAuthorsResult } from '../models/search-authors-result'
@@ -21,6 +21,9 @@ import { UpdateAuthorInput } from '../inputs/update-author.input'
 import { DeleteAuthorUsecase } from '@/authors/usecases/delete-author.usecase'
 import { Post } from '@/posts/graphql/models/post'
 import type { PostsLoader } from '@/posts/loaders/posts.loader'
+import { GqlAuthGuard } from '@/auth/guards/gql-auth.guard'
+import type { AuthenticatedAuthor } from '@/auth/guards/gql-auth.guard'
+import { CurrentAuthor } from '@/auth/decorators/current-author.decorator'
 
 @Resolver(() => Author)
 export class AuthorsResolver {
@@ -67,16 +70,26 @@ export class AuthorsResolver {
   }
 
   @Mutation(() => Author)
+  @UseGuards(GqlAuthGuard)
   async updateAuthor(
     @Args() { id }: AuthorIdArgs,
     @Args('data') data: UpdateAuthorInput,
+    @CurrentAuthor() author: AuthenticatedAuthor,
   ) {
-    return this.updateAuthorUseCase.execute({ id, ...data })
+    return this.updateAuthorUseCase.execute({
+      id,
+      ...data,
+      currentAuthorId: author.id,
+    })
   }
 
   @Mutation(() => Author)
-  async deleteAuthor(@Args() { id }: AuthorIdArgs) {
-    return this.deleteAuthorUseCase.execute({ id })
+  @UseGuards(GqlAuthGuard)
+  async deleteAuthor(
+    @Args() { id }: AuthorIdArgs,
+    @CurrentAuthor() author: AuthenticatedAuthor,
+  ) {
+    return this.deleteAuthorUseCase.execute({ id, currentAuthorId: author.id })
   }
 
   @ResolveField(() => [Post])

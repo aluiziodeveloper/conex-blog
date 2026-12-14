@@ -3,9 +3,12 @@ import { AuthorOutput } from '../dto/author-output'
 import { Author } from '../graphql/models/author'
 import { AuthorsPrismaRepository } from '../repositories/authors-prisma.repository'
 import { ConflictError } from '@/shared/errors/conflict-error'
+import { ForbiddenError } from '@/shared/errors/forbidden-error'
 
 export namespace UpdateAuthorUsecase {
-  export type Input = Partial<Author>
+  export type Input = Partial<Author> & {
+    currentAuthorId: string
+  }
 
   export type Output = AuthorOutput
 
@@ -15,6 +18,9 @@ export namespace UpdateAuthorUsecase {
     async execute(input: Input): Promise<Output> {
       if (!input?.id) {
         throw new BadRequestError('Id not provided')
+      }
+      if (input.id !== input.currentAuthorId) {
+        throw new ForbiddenError('Only the author can change their own data')
       }
       const author = await this.authorsRepository.findById(input.id)
 

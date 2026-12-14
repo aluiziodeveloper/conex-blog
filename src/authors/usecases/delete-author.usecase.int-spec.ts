@@ -6,6 +6,7 @@ import { NotFoundError } from '@/shared/errors/not-found-error'
 import { AuthorsPrismaRepository } from '../repositories/authors-prisma.repository'
 import { DeleteAuthorUsecase } from './delete-author.usecase'
 import { AuthorDataBuilder } from '../helpers/author-data-builder'
+import { ForbiddenError } from '@/shared/errors/forbidden-error'
 
 describe('DeleteAuthorUsecase Integration Tests', () => {
   let module: TestingModule
@@ -33,8 +34,9 @@ describe('DeleteAuthorUsecase Integration Tests', () => {
   })
 
   test('should throws an error when the id is not found', async () => {
+    const id = '796c5a25-1d3b-4228-9a75-06f416c6e218'
     await expect(() =>
-      usecase.execute({ id: '796c5a25-1d3b-4228-9a75-06f416c6e218' }),
+      usecase.execute({ id, currentAuthorId: id }),
     ).rejects.toBeInstanceOf(NotFoundError)
   })
 
@@ -42,10 +44,25 @@ describe('DeleteAuthorUsecase Integration Tests', () => {
     const data = AuthorDataBuilder({})
     const author = await prisma.author.create({ data })
 
-    const result = await usecase.execute({ id: author.id })
+    const result = await usecase.execute({
+      id: author.id,
+      currentAuthorId: author.id,
+    })
     expect(result).toStrictEqual(author)
 
     const authors = await prisma.author.findMany()
     expect(authors).toHaveLength(0)
+  })
+
+  test('should refuse to delete another author', async () => {
+    const author = await prisma.author.create({ data: AuthorDataBuilder({}) })
+    const other = await prisma.author.create({ data: AuthorDataBuilder({}) })
+
+    await expect(
+      usecase.execute({ id: author.id, currentAuthorId: other.id }),
+    ).rejects.toBeInstanceOf(ForbiddenError)
+
+    const authors = await prisma.author.findMany()
+    expect(authors).toHaveLength(2)
   })
 })
