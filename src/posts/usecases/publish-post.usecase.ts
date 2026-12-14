@@ -24,6 +24,11 @@ export namespace PublishPostUseCase {
         throw new ForbiddenError('Only the author can change this post')
       }
 
+      if (post.published) {
+        // Already published: no write and no repeated postPublished event.
+        return post as PostOutput
+      }
+
       post.published = true
 
       const postUpdated = await this.postsRepository.update(post)
