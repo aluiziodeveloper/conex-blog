@@ -12,6 +12,8 @@ import { PostsLoader } from './posts/loaders/posts.loader'
 import { AuthModule } from './auth/auth.module'
 import { SearchModule } from './search/search.module'
 import { formatGraphQLError } from './shared/errors/format-graphql-error'
+import { depthLimit } from './shared/graphql/depth-limit.rule'
+import { ComplexityPlugin } from './shared/graphql/complexity.plugin'
 
 @Module({
   imports: [
@@ -29,6 +31,7 @@ import { formatGraphQLError } from './shared/errors/format-graphql-error'
         },
         context: ({ req }) => ({ req, postsLoader: createPostsLoader() }),
         formatError: formatGraphQLError,
+        validationRules: [depthLimit(5)],
       }),
     }),
     AuthorsModule,
@@ -36,6 +39,6 @@ import { formatGraphQLError } from './shared/errors/format-graphql-error'
     AuthModule,
     SearchModule,
   ],
-  providers: [AppService, AppResolver],
+  providers: [AppService, AppResolver, ComplexityPlugin],
 })
 export class AppModule {}

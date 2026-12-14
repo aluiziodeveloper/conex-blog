@@ -39,7 +39,10 @@ export class AuthorsResolver {
   @Inject(DeleteAuthorUsecase.Usecase)
   private deleteAuthorUseCase: DeleteAuthorUsecase.Usecase
 
-  @Query(() => SearchAuthorsResult)
+  @Query(() => SearchAuthorsResult, {
+    complexity: ({ args, childComplexity }) =>
+      1 + childComplexity * (args.perPage ?? 15),
+  })
   async authors(
     @Args() { page, perPage, sort, sortDir, filter }: SearchParamsArgs,
   ) {
