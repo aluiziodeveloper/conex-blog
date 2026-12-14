@@ -117,4 +117,22 @@ describe('updateAuthor and deleteAuthor (e2e)', () => {
     expect(response.body.data.deleteAuthor.id).toBe(ana.id)
     expect(await prisma.author.count()).toBe(1)
   })
+
+  test('should refuse deleteAuthor of an author with posts with CONFLICT', async () => {
+    await prisma.post.create({
+      data: {
+        title: 'Post da Ana',
+        slug: 'post-da-ana',
+        content: 'Conteudo',
+        author: { connect: { id: ana.id } },
+      },
+    })
+
+    const response = await deleteAuthor(ana.accessToken)
+
+    expect(response.body.data).toBeNull()
+    expect(response.body.errors[0].extensions.code).toBe('CONFLICT')
+    expect(await prisma.author.count()).toBe(2)
+    expect(await prisma.post.count()).toBe(1)
+  })
 })
