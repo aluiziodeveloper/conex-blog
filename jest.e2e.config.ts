@@ -21,6 +21,8 @@ const config: Config = {
   collectCoverageFrom: ['src/**/*.(t|j)s'],
   coverageDirectory: './coverage',
   testEnvironment: 'node',
+  // the e2e beforeAll runs the test migrations and boots the app: 5 s is too little on a busy machine
+  testTimeout: 30000,
 }
 
 export default config
