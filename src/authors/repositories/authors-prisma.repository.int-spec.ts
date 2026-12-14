@@ -107,6 +107,24 @@ describe('AuthorsPrismaRepository Integration Tests', () => {
     expect(result).toBeNull()
   })
 
+  test('should return null credentials for an unknown email', async () => {
+    const result = await repository.findCredentialsByEmail('x@x.com')
+    expect(result).toBeNull()
+  })
+
+  test('should return the credentials of an author by email', async () => {
+    const author = await prisma.author.create({
+      data: { ...AuthorDataBuilder({}), password: 'salt:hash' },
+    })
+
+    const result = await repository.findCredentialsByEmail(author.email)
+    expect(result).toStrictEqual({
+      id: author.id,
+      email: author.email,
+      password: 'salt:hash',
+    })
+  })
+
   test('should return a author in email search', async () => {
     const data = AuthorDataBuilder({ email: 'a@a.com' })
     const author = await prisma.author.create({ data })

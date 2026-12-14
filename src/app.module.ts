@@ -9,6 +9,7 @@ import { AppResolver } from './app.resolver'
 import { AuthorsModule } from './authors/authors.module'
 import { PostsModule } from './posts/posts.module'
 import { PostsLoader } from './posts/loaders/posts.loader'
+import { AuthModule } from './auth/auth.module'
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { PostsLoader } from './posts/loaders/posts.loader'
     }),
     AuthorsModule,
     PostsModule,
+    AuthModule,
   ],
   providers: [AppService, AppResolver],
 })

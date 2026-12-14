@@ -8,6 +8,7 @@ import { GetAuthorUsecase } from './usecases/get-author.usecase'
 import { CreateAuthorUsecase } from './usecases/create-author.usecase'
 import { UpdateAuthorUsecase } from './usecases/update-author.usecase'
 import { DeleteAuthorUsecase } from './usecases/delete-author.usecase'
+import { HashProvider } from '@/shared/providers/hash.provider'
 
 @Module({
   imports: [DatabaseModule],
@@ -39,11 +40,18 @@ import { DeleteAuthorUsecase } from './usecases/delete-author.usecase'
       inject: ['AuthorsRepository'],
     },
     {
+      provide: 'HashProvider',
+      useClass: HashProvider,
+    },
+    {
       provide: CreateAuthorUsecase.Usecase,
-      useFactory: (authosRepository: AuthorsPrismaRepository) => {
-        return new CreateAuthorUsecase.Usecase(authosRepository)
+      useFactory: (
+        authosRepository: AuthorsPrismaRepository,
+        hashProvider: HashProvider,
+      ) => {
+        return new CreateAuthorUsecase.Usecase(authosRepository, hashProvider)
       },
-      inject: ['AuthorsRepository'],
+      inject: ['AuthorsRepository', 'HashProvider'],
     },
     {
       provide: UpdateAuthorUsecase.Usecase,

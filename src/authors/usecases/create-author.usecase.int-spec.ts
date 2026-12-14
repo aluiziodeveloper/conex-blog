@@ -8,6 +8,7 @@ import { AuthorsPrismaRepository } from '../repositories/authors-prisma.reposito
 import { CreateAuthorUsecase } from './create-author.usecase'
 import { ConflictError } from '@/shared/errors/conflict-error'
 import { BadRequestError } from '@/shared/errors/bad-request-error'
+import { HashProvider } from '@/shared/providers/hash.provider'
 
 describe('CreateAuthorUsecase Integration Tests', () => {
   let module: TestingModule
@@ -22,7 +23,7 @@ describe('CreateAuthorUsecase Integration Tests', () => {
     await prisma.$connect()
     module = await Test.createTestingModule({}).compile()
     repository = new AuthorsPrismaRepository(prisma as any)
-    usecase = new CreateAuthorUsecase.Usecase(repository)
+    usecase = new CreateAuthorUsecase.Usecase(repository, new HashProvider())
   })
 
   beforeEach(async () => {
@@ -37,15 +38,37 @@ describe('CreateAuthorUsecase Integration Tests', () => {
   test('should create a author', async () => {
     const data = AuthorDataBuilder({})
 
-    const author = await usecase.execute(data)
+    const author = await usecase.execute({ ...data, password: '12345678' })
 
     expect(author.id).toBeDefined()
     expect(author.createdAt).toBeInstanceOf(Date)
     expect(author).toMatchObject(data)
   })
 
+  test('should store the password as a salt:hash', async () => {
+    const data = AuthorDataBuilder({})
+
+    await usecase.execute({ ...data, password: '12345678' })
+
+    const stored = await prisma.author.findUnique({
+      where: { email: data.email },
+    })
+    expect(stored.password).not.toBe('12345678')
+    expect(stored.password).toMatch(/^[0-9a-f]{32}:[0-9a-f]{128}$/)
+  })
+
+  test('should throws error when password not provided', async () => {
+    const data = AuthorDataBuilder({})
+    await expect(() =>
+      usecase.execute({ ...data, password: '' }),
+    ).rejects.toBeInstanceOf(BadRequestError)
+  })
+
   test('should not be able to create with same email twice', async () => {
-    const data = AuthorDataBuilder({ email: 'a@a.com' })
+    const data = {
+      ...AuthorDataBuilder({ email: 'a@a.com' }),
+      password: '12345678',
+    }
     await usecase.execute(data)
 
     await expect(() => usecase.execute(data)).rejects.toBeInstanceOf(
@@ -54,7 +77,7 @@ describe('CreateAuthorUsecase Integration Tests', () => {
   })
 
   test('should throws error when name not provided', async () => {
-    const data = AuthorDataBuilder({})
+    const data = { ...AuthorDataBuilder({}), password: '12345678' }
     data.name = null
     await expect(() => usecase.execute(data)).rejects.toBeInstanceOf(
       BadRequestError,
@@ -62,7 +85,7 @@ describe('CreateAuthorUsecase Integration Tests', () => {
   })
 
   test('should throws error when email not provided', async () => {
-    const data = AuthorDataBuilder({})
+    const data = { ...AuthorDataBuilder({}), password: '12345678' }
     data.email = null
     await expect(() => usecase.execute(data)).rejects.toBeInstanceOf(
       BadRequestError,

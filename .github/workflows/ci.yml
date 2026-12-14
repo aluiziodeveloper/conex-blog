@@ -25,6 +25,7 @@ jobs:
 
     env:
       DATABASE_URL: postgresql://postgres:docker@localhost:5432/conexblog_test
+      JWT_SECRET: ci-test-secret
 
     steps:
       - uses: actions/checkout@v5
@@ -41,7 +42,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Create .env.test
-        run: echo "DATABASE_URL=\"$DATABASE_URL\"" > .env.test
+        run: |
+          echo "DATABASE_URL=\"$DATABASE_URL\"" > .env.test
+          echo "JWT_SECRET=\"$JWT_SECRET\"" >> .env.test
 
       - name: Generate Prisma Client
         run: pnpm exec prisma generate

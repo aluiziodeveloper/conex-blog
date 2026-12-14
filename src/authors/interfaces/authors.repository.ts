@@ -17,6 +17,12 @@ export type SearchResult = {
   total: number
 }
 
+export type AuthorCredentials = {
+  id: string
+  email: string
+  password: string
+}
+
 export interface IAuthorsRepository {
   sortableFields: string[]
 
@@ -25,6 +31,7 @@ export interface IAuthorsRepository {
   delete(id: string): Promise<Author>
   findById(id: string): Promise<Author>
   findByEmail(email: string): Promise<Author>
+  findCredentialsByEmail(email: string): Promise<AuthorCredentials | null>
   search(params: SearchParams): Promise<SearchResult>
   get(id: string): Promise<Author>
 }

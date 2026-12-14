@@ -33,6 +33,10 @@ type Post {
   createdAt: DateTime!
 }
 
+type AuthPayload {
+  accessToken: String!
+}
+
 type Query {
   hello: String!
   getPostById(id: String!): Post!
@@ -47,6 +51,7 @@ type Mutation {
   createAuthor(data: CreateAuthorInput!): Author!
   updateAuthor(id: String!, data: UpdateAuthorInput!): Author!
   deleteAuthor(id: String!): Author!
+  login(email: String!, password: String!): AuthPayload!
 }
 
 input CreatePostInput {
@@ -58,6 +63,7 @@ input CreatePostInput {
 input CreateAuthorInput {
   name: String!
   email: String!
+  password: String!
 }
 
 input UpdateAuthorInput {

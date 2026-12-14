@@ -1,5 +1,5 @@
 import { Field, InputType } from '@nestjs/graphql'
-import { IsEmail, IsNotEmpty, IsString } from 'class-validator'
+import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator'
 
 @InputType()
 export class CreateAuthorInput {
@@ -13,4 +13,9 @@ export class CreateAuthorInput {
   @IsNotEmpty()
   @Field()
   email: string
+
+  @IsString()
+  @MinLength(8)
+  @Field()
+  password: string
 }

@@ -1,6 +1,7 @@
 import { PrismaService } from '@/database/prisma/prisma.service'
 import { Author } from '../graphql/models/author'
 import {
+  AuthorCredentials,
   IAuthorsRepository,
   SearchParams,
   SearchResult,
@@ -46,6 +47,15 @@ export class AuthorsPrismaRepository implements IAuthorsRepository {
   async findByEmail(email: string): Promise<Author> {
     return this.prisma.author.findUnique({
       where: { email },
+    })
+  }
+
+  async findCredentialsByEmail(
+    email: string,
+  ): Promise<AuthorCredentials | null> {
+    return this.prisma.author.findUnique({
+      where: { email },
+      select: { id: true, email: true, password: true },
     })
   }
 
