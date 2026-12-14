@@ -1,9 +1,11 @@
 import { PostOutput } from '../dto/post-output'
 import { PostsPrismaRepository } from '../repositories/posts-prisma.repository'
+import { ForbiddenError } from '@/shared/errors/forbidden-error'
 
 export namespace PublishPostUseCase {
   export type Input = {
     id: string
+    authorId: string
   }
 
   export type Output = PostOutput
@@ -13,6 +15,9 @@ export namespace PublishPostUseCase {
 
     async execute(input: Input): Promise<Output> {
       const post = await this.postsRepository.findById(input.id)
+      if (post.authorId !== input.authorId) {
+        throw new ForbiddenError('Only the author can change this post')
+      }
 
       post.published = true
 

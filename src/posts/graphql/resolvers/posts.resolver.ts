@@ -56,13 +56,21 @@ export class PostsResolver {
   }
 
   @Mutation(() => Post)
-  async publishPost(@Args() { id }: PostIdArgs) {
-    return this.publishPostUseCase.execute({ id })
+  @UseGuards(GqlAuthGuard)
+  async publishPost(
+    @Args() { id }: PostIdArgs,
+    @CurrentAuthor() author: AuthenticatedAuthor,
+  ) {
+    return this.publishPostUseCase.execute({ id, authorId: author.id })
   }
 
   @Mutation(() => Post)
-  async unpublishPost(@Args() { id }: PostIdArgs) {
-    return this.unpublishPostUseCase.execute({ id })
+  @UseGuards(GqlAuthGuard)
+  async unpublishPost(
+    @Args() { id }: PostIdArgs,
+    @CurrentAuthor() author: AuthenticatedAuthor,
+  ) {
+    return this.unpublishPostUseCase.execute({ id, authorId: author.id })
   }
 
   @ResolveField()
