@@ -8,6 +8,7 @@ import {
 } from '../interfaces/authors.repository'
 import { ICreateAuthor } from '../interfaces/create-author'
 import { NotFoundError } from '@/shared/errors/not-found-error'
+import { ConflictError } from '@/shared/errors/conflict-error'
 
 export class AuthorsPrismaRepository implements IAuthorsRepository {
   sortableFields: string[] = ['name', 'email', 'createdAt']
@@ -34,6 +35,10 @@ export class AuthorsPrismaRepository implements IAuthorsRepository {
 
   async delete(id: string): Promise<Author> {
     const author = await this.get(id)
+    const posts = await this.prisma.post.count({ where: { authorId: id } })
+    if (posts > 0) {
+      throw new ConflictError('Author has posts and cannot be deleted')
+    }
     await this.prisma.author.delete({
       where: { id },
     })

@@ -7,6 +7,8 @@ import { AuthorsPrismaRepository } from '../repositories/authors-prisma.reposito
 import { DeleteAuthorUsecase } from './delete-author.usecase'
 import { AuthorDataBuilder } from '../helpers/author-data-builder'
 import { ForbiddenError } from '@/shared/errors/forbidden-error'
+import { ConflictError } from '@/shared/errors/conflict-error'
+import { PostsDataBuilder } from '@/posts/helpers/posts-data-builder'
 
 describe('DeleteAuthorUsecase Integration Tests', () => {
   let module: TestingModule
@@ -25,10 +27,13 @@ describe('DeleteAuthorUsecase Integration Tests', () => {
   })
 
   beforeEach(async () => {
+    await prisma.post.deleteMany()
     await prisma.author.deleteMany()
   })
 
   afterAll(async () => {
+    await prisma.post.deleteMany()
+    await prisma.author.deleteMany()
     await module.close()
     await prisma.$disconnect()
   })
@@ -64,5 +69,19 @@ describe('DeleteAuthorUsecase Integration Tests', () => {
 
     const authors = await prisma.author.findMany()
     expect(authors).toHaveLength(2)
+  })
+
+  test('should refuse to delete an author with posts', async () => {
+    const author = await prisma.author.create({ data: AuthorDataBuilder({}) })
+    await prisma.post.create({
+      data: { ...PostsDataBuilder({}), author: { connect: { id: author.id } } },
+    })
+
+    await expect(
+      usecase.execute({ id: author.id, currentAuthorId: author.id }),
+    ).rejects.toBeInstanceOf(ConflictError)
+
+    expect(await prisma.author.count()).toBe(1)
+    expect(await prisma.post.count()).toBe(1)
   })
 })
