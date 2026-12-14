@@ -1,73 +1,119 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# Conex Blog: API GraphQL com NestJS
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API de um blog com autores e posts, feita no curso GraphQL com NestJS. Stack: Node.js 24, pnpm 10, NestJS 12, `@nestjs/graphql` e `@nestjs/apollo` 14 (Apollo Server 5), graphql 16, Prisma 7 com `@prisma/adapter-pg` e Postgres 18 no Docker.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Como rodar
 
-## Description
+1. Instale as dependências:
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+   ```bash
+   pnpm install
+   ```
 
-## Installation
+2. Crie o `.env` a partir do exemplo e troque o `JWT_SECRET` por um valor aleatório (por exemplo, `openssl rand -hex 32`):
 
-```bash
-$ pnpm install
-```
+   ```bash
+   cp .env.example .env
+   ```
 
-## Running the app
+3. Suba o Postgres:
 
-```bash
-# development
-$ pnpm run start
+   ```bash
+   docker compose up -d
+   ```
 
-# watch mode
-$ pnpm run start:dev
+4. Aplique as migrações e gere o Prisma Client (no Prisma 7, o `migrate dev` não roda o `generate` sozinho):
 
-# production mode
-$ pnpm run start:prod
-```
+   ```bash
+   pnpm exec prisma migrate dev
+   pnpm exec prisma generate
+   ```
 
-## Test
+5. Suba a API em modo de desenvolvimento:
+
+   ```bash
+   pnpm start:dev
+   ```
+
+   O GraphiQL fica em http://localhost:3000/graphql. As subscriptions usam WebSocket no mesmo endereço (`ws://localhost:3000/graphql`), com o protocolo do `graphql-ws`.
+
+## Testes
+
+Os testes de integração e e2e usam o banco `conexblog_test`, configurado no `.env.test` (fora do git):
 
 ```bash
-# unit tests
-$ pnpm run test
-
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
+docker compose exec db createdb -U postgres conexblog_test
+printf 'DATABASE_URL="postgresql://postgres:docker@localhost:5432/conexblog_test"\nJWT_SECRET="test-secret"\nJWT_EXPIRES_IN="1h"\n' > .env.test
+pnpm prisma:migratetest
 ```
 
-## Support
+| Comando | O que roda |
+|---|---|
+| `pnpm test` | Testes unitários (`*.spec.ts`) |
+| `pnpm test:int` | Testes de integração com o banco (`*.int-spec.ts`) |
+| `pnpm test:e2e` | Testes e2e: a app inteira, com Supertest e WebSocket (`test/*.e2e-spec.ts`) |
+| `pnpm lint` | oxlint com checagem de tipos |
+| `pnpm format:check` | Prettier |
+| `pnpm exec tsc --noEmit` | Checagem de tipos (o Jest só transpila) |
+| `pnpm build` | Build de produção |
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Contagens no fim do módulo 13 (tag `aula-13-13`):
 
-## Stay in touch
+| Suíte | Arquivos | Testes |
+|---|---|---|
+| Unitários | 7 | 24 |
+| Integração | 12 | 56 |
+| e2e | 8 | 27 |
+| **Total** | **27** | **107** |
 
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## Módulo 13: GraphQL na prática, cenários avançados
 
-## License
+Cada aula prática tem uma tag (`git checkout aula-13-NN`).
 
-Nest is [MIT licensed](LICENSE).
+| Tag | O que entra |
+|---|---|
+| `aula-13-02` | `Author.posts` com `@ResolveField` e a medição do N+1 (contador de SQL nos testes e2e) |
+| `aula-13-03` | DataLoader por requisição no `context`: 3 consultas em vez de 2 + N |
+| `aula-13-05` | Senha com `scrypt` (`salt:hash`), mutation `login` e JWT |
+| `aula-13-06` | `GqlAuthGuard`, `@CurrentAuthor()` e `createPost` só para autor autenticado (RN03) |
+| `aula-13-07` | Códigos de erro no `extensions` (`NOT_FOUND`, `CONFLICT`, `BAD_USER_INPUT`, `UNAUTHENTICATED`, `FORBIDDEN`) e resposta parcial |
+| `aula-13-08` | Só o autor publica ou despublica o post (RN04) |
+| `aula-13-09` | Enum `SortDirection` e union `SearchResult` na query `search` |
+| `aula-13-11` | Subscription `postPublished` com `graphql-ws` e `PubSub` (RN05) |
+| `aula-13-12` | Limite de profundidade (5) e de complexidade (100) (RN06) |
+| `aula-13-13` | ADRs, glossário e este README |
+
+Exemplos de operações:
+
+```graphql
+mutation {
+  login(email: "ana@a.com", password: "12345678") {
+    accessToken
+  }
+}
+
+# Header: Authorization: Bearer <accessToken>
+mutation {
+  createPost(data: { title: "Meu post", content: "Conteúdo" }) {
+    id
+    slug
+  }
+}
+
+query {
+  search(term: "graphql") {
+    __typename
+    ... on Author { name }
+    ... on Post { title }
+  }
+}
+
+subscription {
+  postPublished(authorId: "<id do autor>") {
+    title
+    author { name }
+  }
+}
+```
+
+Decisões e limites conhecidos: [docs/adr](docs/adr/README.md). Termos: [docs/glossary.md](docs/glossary.md).
