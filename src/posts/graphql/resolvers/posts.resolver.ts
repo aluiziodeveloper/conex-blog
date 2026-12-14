@@ -1,5 +1,6 @@
 import {
   Args,
+  Context,
   Mutation,
   Parent,
   Query,
@@ -13,7 +14,6 @@ import { Post } from '../models/post'
 import { Inject, UseGuards } from '@nestjs/common'
 import { CreatePostUseCase } from '@/posts/usecases/create-post.usecase'
 import { CreatePostInput } from '../inputs/create-post.input'
-import { GetAuthorUsecase } from '@/authors/usecases/get-author.usecase'
 import { GetPostUseCase } from '@/posts/usecases/get-post.usecase'
 import { PostIdArgs } from '../args/post-id.args'
 import { PublishPostUseCase } from '@/posts/usecases/publish-post.usecase'
@@ -22,14 +22,12 @@ import { GqlAuthGuard } from '@/auth/guards/gql-auth.guard'
 import type { AuthenticatedAuthor } from '@/auth/guards/gql-auth.guard'
 import { CurrentAuthor } from '@/auth/decorators/current-author.decorator'
 import { OptionalGqlAuthGuard } from '@/auth/guards/optional-gql-auth.guard'
+import type { AuthorsLoader } from '@/authors/loaders/authors.loader'
 
 @Resolver(() => Post)
 export class PostsResolver {
   @Inject(CreatePostUseCase.UseCase)
   private createPostUseCase: CreatePostUseCase.UseCase
-
-  @Inject(GetAuthorUsecase.Usecase)
-  private getAuthorUseCase: GetAuthorUsecase.Usecase
 
   @Inject(GetPostUseCase.UseCase)
   private getPostUseCase: GetPostUseCase.UseCase
@@ -95,7 +93,10 @@ export class PostsResolver {
   }
 
   @ResolveField()
-  author(@Parent() post: Post) {
-    return this.getAuthorUseCase.execute({ id: post.authorId })
+  author(
+    @Parent() post: Post,
+    @Context('authorsLoader') authorsLoader: AuthorsLoader,
+  ) {
+    return authorsLoader.load(post.authorId)
   }
 }

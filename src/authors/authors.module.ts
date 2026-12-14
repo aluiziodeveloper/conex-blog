@@ -10,6 +10,7 @@ import { UpdateAuthorUsecase } from './usecases/update-author.usecase'
 import { DeleteAuthorUsecase } from './usecases/delete-author.usecase'
 import { HashProvider } from '@/shared/providers/hash.provider'
 import { AuthModule } from '@/auth/auth.module'
+import { createAuthorsLoader } from './loaders/authors.loader'
 
 @Module({
   imports: [DatabaseModule, AuthModule],
@@ -68,6 +69,14 @@ import { AuthModule } from '@/auth/auth.module'
       },
       inject: ['AuthorsRepository'],
     },
+    {
+      provide: 'AuthorsLoaderFactory',
+      useFactory: (authorsRepository: AuthorsPrismaRepository) => {
+        return () => createAuthorsLoader(authorsRepository)
+      },
+      inject: ['AuthorsRepository'],
+    },
   ],
+  exports: ['AuthorsLoaderFactory'],
 })
 export class AuthorsModule {}
