@@ -24,6 +24,7 @@ import type { PostsLoader } from '@/posts/loaders/posts.loader'
 import { GqlAuthGuard } from '@/auth/guards/gql-auth.guard'
 import type { AuthenticatedAuthor } from '@/auth/guards/gql-auth.guard'
 import { CurrentAuthor } from '@/auth/decorators/current-author.decorator'
+import { OptionalGqlAuthGuard } from '@/auth/guards/optional-gql-auth.guard'
 
 @Resolver(() => Author)
 export class AuthorsResolver {
@@ -93,10 +94,12 @@ export class AuthorsResolver {
   }
 
   @ResolveField(() => [Post])
+  @UseGuards(OptionalGqlAuthGuard)
   posts(
     @Parent() author: Author,
     @Context('postsLoader') postsLoader: PostsLoader,
+    @CurrentAuthor() viewer?: AuthenticatedAuthor,
   ) {
-    return postsLoader.load(author.id)
+    return postsLoader.load({ authorId: author.id, viewerId: viewer?.id })
   }
 }

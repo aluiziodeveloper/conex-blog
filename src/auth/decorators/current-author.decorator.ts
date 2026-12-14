@@ -4,5 +4,5 @@ import { AuthenticatedAuthor } from '../guards/gql-auth.guard'
 
 export const CurrentAuthor = createParamDecorator(
   (_data: unknown, context: ExecutionContext): AuthenticatedAuthor =>
-    GqlExecutionContext.create(context).getContext().req.author,
+    GqlExecutionContext.create(context).getContext().req?.author,
 )

@@ -40,9 +40,15 @@ export class PostsPrismaRepository implements PostsRepository {
     })
   }
 
-  async findManyByAuthorIds(authorIds: string[]): Promise<Post[]> {
+  async findManyByAuthorIds(
+    authorIds: string[],
+    draftsOf: string[] = [],
+  ): Promise<Post[]> {
     return this.prismaService.post.findMany({
-      where: { authorId: { in: authorIds } },
+      where: {
+        authorId: { in: authorIds },
+        OR: [{ published: true }, { authorId: { in: draftsOf } }],
+      },
       orderBy: { createdAt: 'asc' },
     })
   }

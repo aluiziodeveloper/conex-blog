@@ -21,6 +21,7 @@ import { UnpublishPostUseCase } from '@/posts/usecases/unpublish-post.usecase'
 import { GqlAuthGuard } from '@/auth/guards/gql-auth.guard'
 import type { AuthenticatedAuthor } from '@/auth/guards/gql-auth.guard'
 import { CurrentAuthor } from '@/auth/decorators/current-author.decorator'
+import { OptionalGqlAuthGuard } from '@/auth/guards/optional-gql-auth.guard'
 
 @Resolver(() => Post)
 export class PostsResolver {
@@ -43,8 +44,12 @@ export class PostsResolver {
   private pubSub: PubSub
 
   @Query(() => Post)
-  async getPostById(@Args() { id }: PostIdArgs) {
-    return this.getPostUseCase.execute({ id })
+  @UseGuards(OptionalGqlAuthGuard)
+  async getPostById(
+    @Args() { id }: PostIdArgs,
+    @CurrentAuthor() viewer?: AuthenticatedAuthor,
+  ) {
+    return this.getPostUseCase.execute({ id, viewerId: viewer?.id })
   }
 
   @Mutation(() => Post)

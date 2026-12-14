@@ -31,6 +31,9 @@ import { ComplexityPlugin } from './shared/graphql/complexity.plugin'
         },
         context: ({ req }) => ({ req, postsLoader: createPostsLoader() }),
         formatError: formatGraphQLError,
+        // Runs the guards of @ResolveField too (Author.posts uses the
+        // OptionalGqlAuthGuard to know who is asking, RN07).
+        fieldResolverEnhancers: ['guards'],
         validationRules: [depthLimit(5)],
       }),
     }),
