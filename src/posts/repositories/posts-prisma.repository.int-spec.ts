@@ -121,4 +121,35 @@ describe('PostsPrismaRepository Integration Tests', () => {
     const result = await repository.findBySlug(post.slug)
     expect(result).toStrictEqual(post)
   })
+
+  test('should return an empty list when the author has no posts', async () => {
+    const author = await prisma.author.create({ data: AuthorDataBuilder({}) })
+
+    const result = await repository.findByAuthorId(author.id)
+    expect(result).toStrictEqual([])
+  })
+
+  test('should find only the posts of the author', async () => {
+    const author = await prisma.author.create({ data: AuthorDataBuilder({}) })
+    const other = await prisma.author.create({ data: AuthorDataBuilder({}) })
+    const createdAt = new Date()
+    const first = await prisma.post.create({
+      data: {
+        ...PostsDataBuilder({ createdAt }),
+        author: { connect: { id: author.id } },
+      },
+    })
+    const second = await prisma.post.create({
+      data: {
+        ...PostsDataBuilder({ createdAt: new Date(createdAt.getTime() + 1) }),
+        author: { connect: { id: author.id } },
+      },
+    })
+    await prisma.post.create({
+      data: { ...PostsDataBuilder({}), author: { connect: { id: other.id } } },
+    })
+
+    const result = await repository.findByAuthorId(author.id)
+    expect(result).toStrictEqual([first, second])
+  })
 })

@@ -8,6 +8,7 @@ import { GetAuthorUsecase } from './usecases/get-author.usecase'
 import { CreateAuthorUsecase } from './usecases/create-author.usecase'
 import { UpdateAuthorUsecase } from './usecases/update-author.usecase'
 import { DeleteAuthorUsecase } from './usecases/delete-author.usecase'
+import { PostsPrismaRepository } from '@/posts/repositories/posts-prisma.repository'
 
 @Module({
   imports: [DatabaseModule],
@@ -21,6 +22,13 @@ import { DeleteAuthorUsecase } from './usecases/delete-author.usecase'
       provide: 'AuthorsRepository',
       useFactory: (prisma: PrismaService) => {
         return new AuthorsPrismaRepository(prisma)
+      },
+      inject: ['PrismaService'],
+    },
+    {
+      provide: 'PostsRepository',
+      useFactory: (prisma: PrismaService) => {
+        return new PostsPrismaRepository(prisma)
       },
       inject: ['PrismaService'],
     },

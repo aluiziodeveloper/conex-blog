@@ -18,6 +18,7 @@ describe('AuthorsResolver', () => {
         { provide: GetAuthorUsecase.Usecase, useValue: {} },
         { provide: UpdateAuthorUsecase.Usecase, useValue: {} },
         { provide: DeleteAuthorUsecase.Usecase, useValue: {} },
+        { provide: 'PostsRepository', useValue: {} },
       ],
     }).compile()
 

@@ -1,4 +1,11 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql'
+import {
+  Args,
+  Mutation,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
+} from '@nestjs/graphql'
 import { Author } from '../models/author'
 import { Inject } from '@nestjs/common'
 import { ListAuthorsUsecase } from '@/authors/usecases/list-authors.usecase'
@@ -11,6 +18,8 @@ import { AuthorIdArgs } from '../args/author-id.args'
 import { UpdateAuthorUsecase } from '@/authors/usecases/update-author.usecase'
 import { UpdateAuthorInput } from '../inputs/update-author.input'
 import { DeleteAuthorUsecase } from '@/authors/usecases/delete-author.usecase'
+import { Post } from '@/posts/graphql/models/post'
+import { PostsPrismaRepository } from '@/posts/repositories/posts-prisma.repository'
 
 @Resolver(() => Author)
 export class AuthorsResolver {
@@ -28,6 +37,9 @@ export class AuthorsResolver {
 
   @Inject(DeleteAuthorUsecase.Usecase)
   private deleteAuthorUseCase: DeleteAuthorUsecase.Usecase
+
+  @Inject('PostsRepository')
+  private postsRepository: PostsPrismaRepository
 
   @Query(() => SearchAuthorsResult)
   async authors(
@@ -64,5 +76,10 @@ export class AuthorsResolver {
   @Mutation(() => Author)
   async deleteAuthor(@Args() { id }: AuthorIdArgs) {
     return this.deleteAuthorUseCase.execute({ id })
+  }
+
+  @ResolveField(() => [Post])
+  posts(@Parent() author: Author) {
+    return this.postsRepository.findByAuthorId(author.id)
   }
 }

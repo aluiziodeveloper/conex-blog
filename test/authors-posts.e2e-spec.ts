@@ -1,0 +1,72 @@
+import { INestApplication } from '@nestjs/common'
+import { execSync } from 'node:child_process'
+import request from 'supertest'
+import { AuthorDataBuilder } from '@/authors/helpers/author-data-builder'
+import { PostsDataBuilder } from '@/posts/helpers/posts-data-builder'
+import { createQueryCounter } from './helpers/query-counter'
+import { createTestApp } from './helpers/create-test-app'
+
+describe('Author.posts (e2e)', () => {
+  let app: INestApplication
+  const counter = createQueryCounter()
+  const { prisma } = counter
+
+  beforeAll(async () => {
+    execSync('npm run prisma:migratetest')
+    app = await createTestApp(counter)
+  })
+
+  beforeEach(async () => {
+    await prisma.post.deleteMany()
+    await prisma.author.deleteMany()
+  })
+
+  afterAll(async () => {
+    await prisma.post.deleteMany()
+    await prisma.author.deleteMany()
+    await app.close()
+    await prisma.$disconnect()
+  })
+
+  test('should return the posts of each author', async () => {
+    for (let i = 0; i < 3; i++) {
+      const author = await prisma.author.create({
+        data: AuthorDataBuilder({ name: `Author ${i}`, email: `a${i}@a.com` }),
+      })
+      for (let j = 0; j < 2; j++) {
+        await prisma.post.create({
+          data: {
+            ...PostsDataBuilder({ title: `Post ${i}.${j}` }),
+            author: { connect: { id: author.id } },
+          },
+        })
+      }
+    }
+
+    counter.reset()
+    const response = await request(app.getHttpServer())
+      .post('/graphql')
+      .send({
+        query: `query {
+          authors(sort: "name", sortDir: "asc") {
+            items { name posts { title } }
+          }
+        }`,
+      })
+
+    console.log(
+      `SQL queries: ${counter.queries.length}\n${counter.queries.join('\n')}`,
+    )
+    expect(response.body.errors).toBeUndefined()
+    expect(response.status).toBe(200)
+    const items = response.body.data.authors.items
+    expect(items).toHaveLength(3)
+    items.forEach((author: any, i: number) => {
+      expect(author.name).toBe(`Author ${i}`)
+      expect(author.posts.map((post: any) => post.title).sort()).toEqual([
+        `Post ${i}.0`,
+        `Post ${i}.1`,
+      ])
+    })
+  })
+})

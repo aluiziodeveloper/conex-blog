@@ -33,6 +33,13 @@ export class PostsPrismaRepository implements PostsRepository {
     return post
   }
 
+  async findByAuthorId(authorId: string): Promise<Post[]> {
+    return this.prismaService.post.findMany({
+      where: { authorId },
+      orderBy: { createdAt: 'asc' },
+    })
+  }
+
   async get(id: string): Promise<Post> {
     const post = await this.prismaService.post.findUnique({
       where: { id },
