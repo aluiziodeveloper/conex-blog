@@ -152,4 +152,32 @@ describe('PostsPrismaRepository Integration Tests', () => {
     const result = await repository.findByAuthorId(author.id)
     expect(result).toStrictEqual([first, second])
   })
+
+  test('should find the posts of many authors in a single query', async () => {
+    const first = await prisma.author.create({ data: AuthorDataBuilder({}) })
+    const second = await prisma.author.create({ data: AuthorDataBuilder({}) })
+    const other = await prisma.author.create({ data: AuthorDataBuilder({}) })
+    const postOfFirst = await prisma.post.create({
+      data: {
+        ...PostsDataBuilder({}),
+        author: { connect: { id: first.id } },
+      },
+    })
+    const postOfSecond = await prisma.post.create({
+      data: {
+        ...PostsDataBuilder({}),
+        author: { connect: { id: second.id } },
+      },
+    })
+    await prisma.post.create({
+      data: {
+        ...PostsDataBuilder({}),
+        author: { connect: { id: other.id } },
+      },
+    })
+
+    const result = await repository.findManyByAuthorIds([first.id, second.id])
+    expect(result).toHaveLength(2)
+    expect(result).toEqual(expect.arrayContaining([postOfFirst, postOfSecond]))
+  })
 })

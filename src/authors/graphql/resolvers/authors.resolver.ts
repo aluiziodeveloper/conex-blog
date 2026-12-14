@@ -1,5 +1,6 @@
 import {
   Args,
+  Context,
   Mutation,
   Parent,
   Query,
@@ -19,7 +20,7 @@ import { UpdateAuthorUsecase } from '@/authors/usecases/update-author.usecase'
 import { UpdateAuthorInput } from '../inputs/update-author.input'
 import { DeleteAuthorUsecase } from '@/authors/usecases/delete-author.usecase'
 import { Post } from '@/posts/graphql/models/post'
-import { PostsPrismaRepository } from '@/posts/repositories/posts-prisma.repository'
+import type { PostsLoader } from '@/posts/loaders/posts.loader'
 
 @Resolver(() => Author)
 export class AuthorsResolver {
@@ -37,9 +38,6 @@ export class AuthorsResolver {
 
   @Inject(DeleteAuthorUsecase.Usecase)
   private deleteAuthorUseCase: DeleteAuthorUsecase.Usecase
-
-  @Inject('PostsRepository')
-  private postsRepository: PostsPrismaRepository
 
   @Query(() => SearchAuthorsResult)
   async authors(
@@ -79,7 +77,10 @@ export class AuthorsResolver {
   }
 
   @ResolveField(() => [Post])
-  posts(@Parent() author: Author) {
-    return this.postsRepository.findByAuthorId(author.id)
+  posts(
+    @Parent() author: Author,
+    @Context('postsLoader') postsLoader: PostsLoader,
+  ) {
+    return postsLoader.load(author.id)
   }
 }

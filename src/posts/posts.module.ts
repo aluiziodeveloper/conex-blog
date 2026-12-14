@@ -9,6 +9,7 @@ import { PublishPostUseCase } from './usecases/publish-post.usecase'
 import { UnpublishPostUseCase } from './usecases/unpublish-post.usecase'
 import { PostsResolver } from './graphql/resolvers/posts.resolver'
 import { GetAuthorUsecase } from '@/authors/usecases/get-author.usecase'
+import { createPostsLoader } from './loaders/posts.loader'
 
 @Module({
   imports: [DatabaseModule],
@@ -70,6 +71,14 @@ import { GetAuthorUsecase } from '@/authors/usecases/get-author.usecase'
       },
       inject: ['AuthorsRepository'],
     },
+    {
+      provide: 'PostsLoaderFactory',
+      useFactory: (postsRepository: PostsPrismaRepository) => {
+        return () => createPostsLoader(postsRepository)
+      },
+      inject: ['PostsRepository'],
+    },
   ],
+  exports: ['PostsLoaderFactory'],
 })
 export class PostsModule {}

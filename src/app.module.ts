@@ -8,15 +8,21 @@ import path from 'node:path'
 import { AppResolver } from './app.resolver'
 import { AuthorsModule } from './authors/authors.module'
 import { PostsModule } from './posts/posts.module'
+import { PostsLoader } from './posts/loaders/posts.loader'
 
 @Module({
   imports: [
     ConfigModule.forRoot(),
     DatabaseModule,
-    GraphQLModule.forRoot<ApolloDriverConfig>({
+    GraphQLModule.forRootAsync<ApolloDriverConfig>({
       driver: ApolloDriver,
-      autoSchemaFile: path.resolve(process.cwd(), 'src/schema.gql'),
-      graphiql: true,
+      imports: [PostsModule],
+      inject: ['PostsLoaderFactory'],
+      useFactory: (createPostsLoader: () => PostsLoader) => ({
+        autoSchemaFile: path.resolve(process.cwd(), 'src/schema.gql'),
+        graphiql: true,
+        context: ({ req }) => ({ req, postsLoader: createPostsLoader() }),
+      }),
     }),
     AuthorsModule,
     PostsModule,

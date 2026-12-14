@@ -35,18 +35,24 @@ type Post {
 
 type Query {
   hello: String!
+  getPostById(id: String!): Post!
   authors(page: Int, perPage: Int, sort: String, sortDir: String, filter: String): SearchAuthorsResult!
   getAuthorById(id: String!): Author!
-  getPostById(id: String!): Post!
 }
 
 type Mutation {
-  createAuthor(data: CreateAuthorInput!): Author!
-  updateAuthor(id: String!, data: UpdateAuthorInput!): Author!
-  deleteAuthor(id: String!): Author!
   createPost(data: CreatePostInput!): Post!
   publishPost(id: String!): Post!
   unpublishPost(id: String!): Post!
+  createAuthor(data: CreateAuthorInput!): Author!
+  updateAuthor(id: String!, data: UpdateAuthorInput!): Author!
+  deleteAuthor(id: String!): Author!
+}
+
+input CreatePostInput {
+  title: String!
+  content: String!
+  authorId: String!
 }
 
 input CreateAuthorInput {
@@ -57,10 +63,4 @@ input CreateAuthorInput {
 input UpdateAuthorInput {
   name: String
   email: String
-}
-
-input CreatePostInput {
-  title: String!
-  content: String!
-  authorId: String!
 }

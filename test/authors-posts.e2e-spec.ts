@@ -28,7 +28,7 @@ describe('Author.posts (e2e)', () => {
     await prisma.$disconnect()
   })
 
-  test('should return the posts of each author', async () => {
+  async function createAuthorsWithPosts() {
     for (let i = 0; i < 3; i++) {
       const author = await prisma.author.create({
         data: AuthorDataBuilder({ name: `Author ${i}`, email: `a${i}@a.com` }),
@@ -42,9 +42,10 @@ describe('Author.posts (e2e)', () => {
         })
       }
     }
+  }
 
-    counter.reset()
-    const response = await request(app.getHttpServer())
+  function queryAuthorsWithPosts() {
+    return request(app.getHttpServer())
       .post('/graphql')
       .send({
         query: `query {
@@ -53,6 +54,13 @@ describe('Author.posts (e2e)', () => {
           }
         }`,
       })
+  }
+
+  test('should return the posts of each author', async () => {
+    await createAuthorsWithPosts()
+
+    counter.reset()
+    const response = await queryAuthorsWithPosts()
 
     console.log(
       `SQL queries: ${counter.queries.length}\n${counter.queries.join('\n')}`,
@@ -68,5 +76,15 @@ describe('Author.posts (e2e)', () => {
         `Post ${i}.1`,
       ])
     })
+  })
+
+  test('should load the posts of all authors in a single batch', async () => {
+    await createAuthorsWithPosts()
+
+    counter.reset()
+    const response = await queryAuthorsWithPosts()
+
+    expect(response.body.errors).toBeUndefined()
+    expect(counter.queries.length).toBeLessThanOrEqual(3)
   })
 })
